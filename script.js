@@ -8,6 +8,39 @@
 (function () {
   'use strict';
 
+  /* ---------- ANALYTICS HELPER (GA4 + CLARITY) ---------- */
+  function trackEvent(eventName, params) {
+    try {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, params || {});
+      }
+      if (typeof window.clarity === 'function') {
+        window.clarity('event', eventName);
+      }
+    } catch (_) {
+      // Never block UI interactions if an analytics script is blocked
+    }
+  }
+
+  function getPlacement(el) {
+    if (el.closest('.site-header')) return 'nav';
+    if (el.closest('.hero')) return 'hero';
+    if (el.closest('.servicos-section')) return 'servicos';
+    if (el.closest('.contato-section')) return 'contato';
+    if (el.closest('.site-footer')) return 'footer';
+    return 'page';
+  }
+
+  function getCaseInfo(el) {
+    const card = el.closest('.case-card');
+    if (!card) return { case_id: 'unknown', case_title: 'unknown' };
+    const titleEl = card.querySelector('.case-title');
+    return {
+      case_id: card.getAttribute('data-case') || 'unknown',
+      case_title: titleEl ? titleEl.textContent.trim() : 'unknown'
+    };
+  }
+
   /* ---------- STICKY HEADER & MOBILE MENU ---------- */
   const header = document.getElementById('site-header');
   const navToggle = document.getElementById('nav-toggle');
@@ -104,10 +137,16 @@
 
     video.addEventListener('click', togglePlay);
 
+    let hasTrackedPlay = false;
+
     video.addEventListener('play', () => {
       shell.classList.add('is-playing', 'has-started');
       const controls = shell.querySelector('.player-controls');
       if (controls) controls.setAttribute('aria-hidden', 'false');
+      if (!hasTrackedPlay) {
+        hasTrackedPlay = true;
+        trackEvent('video_play', getCaseInfo(shell));
+      }
     });
 
     video.addEventListener('pause', () => {
@@ -116,6 +155,8 @@
 
     video.addEventListener('ended', () => {
       shell.classList.remove('is-playing');
+      trackEvent('video_complete', getCaseInfo(shell));
+      hasTrackedPlay = false;
       video.currentTime = 0;
     });
 
@@ -187,6 +228,11 @@
     if (!lightbox) return;
     lastTrigger = trigger || null;
     renderLightbox(index);
+    const item = galleryItems[activeIndex];
+    trackEvent('photo_lightbox_open', {
+      photo_index: activeIndex + 1,
+      photo_caption: item ? item.caption : ''
+    });
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
     if (lbClose) lbClose.focus();
@@ -220,6 +266,37 @@
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowLeft') renderLightbox(activeIndex - 1);
     if (e.key === 'ArrowRight') renderLightbox(activeIndex + 1);
+  });
+
+  /* ---------- PROSPECTING LINK EVENTS ---------- */
+  document.querySelectorAll('a[href$="Midia-Kit-Thais-Aguiar.pdf"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('midia_kit_download', { placement: getPlacement(link) });
+    });
+  });
+
+  document.querySelectorAll('a[href*="wa.me/"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('whatsapp_click', { placement: getPlacement(link) });
+    });
+  });
+
+  document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('email_click', { placement: getPlacement(link) });
+    });
+  });
+
+  document.querySelectorAll('a[href*="instagram.com/eusouthaisaguiar"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('instagram_click', { placement: getPlacement(link) });
+    });
+  });
+
+  document.querySelectorAll('.case-link, .player-fallback').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('reel_click', getCaseInfo(link));
+    });
   });
 
   /* ---------- GENTLE SCROLL REVEAL ---------- */
