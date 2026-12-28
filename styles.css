@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Brittany Signature';
+  src: url('assets/fonts/BrittanySignature.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ============================================================
    THAÍS AGUIAR · PORTFÓLIO UGC 2026
    Palette: Sand #DBCFC7 · Mustard #D99615 · Cream #F3E9DD
@@ -23,8 +31,9 @@
   --rule-dark: rgba(73, 51, 34, 0.2);
   --rule-light: rgba(243, 233, 221, 0.22);
 
-  --font-script: 'WindSong', cursive;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-script: 'Brittany Signature', 'WindSong', cursive;
+  --font-sans: 'Arial', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Arial Black', 'DM Sans', 'Arial', sans-serif;
   --font-mono: 'Space Grotesk', 'DM Sans', sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -99,6 +108,12 @@ button {
   color: var(--ink-body);
 }
 
+.quem-sou .script-heading {
+  margin: 6px 0 24px;
+  font-size: clamp(2rem, 2.95vw, 2.75rem);
+  line-height: 1.25;
+}
+
 .script-heading {
   margin: 0 0 24px;
   font-family: var(--font-script);
@@ -114,8 +129,9 @@ button {
 
 .section-title {
   margin: 0 0 14px;
-  font-size: clamp(2rem, 3.6vw, 3.1rem);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 900;
   letter-spacing: -0.025em;
   line-height: 1.1;
   color: var(--ink-primary);
@@ -1392,4 +1408,34 @@ button {
   .contact-link {
     transition: none !important;
   }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.nav-wordmark-svg {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+.hero-wordmark-svg {
+  width: min(560px, 88vw);
+  height: auto;
+  display: block;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 6px 28px rgba(43, 26, 18, 0.42));
+}
+.script-sep {
+  font-family: Arial, 'DM Sans', sans-serif;
+  font-size: 0.45em;
+  vertical-align: middle;
+  opacity: 0.72;
 }
